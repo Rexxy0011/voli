@@ -1,0 +1,13 @@
+node_modules/
+client/node_modules/
+server/node_modules/
+client/dist/
+.env
+client/.env
+server/.env
+server/data/db.json
+server/data/*.tmp
+.vercel
+client/.vercel
+server/.vercel
+.DS_Store
