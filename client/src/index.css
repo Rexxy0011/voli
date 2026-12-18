@@ -1,0 +1,572 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+:root {
+  --voli-crimson: #bb112a;
+  --voli-crimson-bright: #d91636;
+  --voli-crimson-dark: #940d21;
+  --voli-obsidian: #09090b;
+  --voli-graphite: #141418;
+  --voli-font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --voli-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--voli-font-display);
+    font-kerning: normal;
+  }
+  h1, h2 {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+  }
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+}
+
+.voli-heading {
+  font-family: var(--voli-font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  font-kerning: normal;
+}
+
+/* Signature Voli Obsidian & Crimson Glow (#09090B + #BB112A) hero canvas */
+.voli-hero-bg,
+.builder-hero-bg {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(ellipse 72% 58% at 14% 98%, rgba(187, 17, 42, 0.78) 0%, rgba(148, 13, 33, 0.36) 44%, transparent 74%),
+    radial-gradient(ellipse 68% 54% at 88% 92%, rgba(217, 22, 54, 0.68) 0%, rgba(128, 10, 28, 0.30) 45%, transparent 72%),
+    radial-gradient(ellipse 85% 48% at 50% 62%, rgba(187, 17, 42, 0.24) 0%, transparent 68%),
+    linear-gradient(180deg, #070709 0%, #0d090b 40%, #24060d 78%, #520916 100%);
+}
+
+/* Voli Auth split-screen left obsidian + crimson glow panel */
+.voli-auth-bg,
+.builder-auth-bg {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(ellipse 95% 60% at 74% 100%, rgba(187, 17, 42, 0.86) 0%, rgba(138, 11, 31, 0.42) 48%, transparent 78%),
+    radial-gradient(ellipse 75% 45% at 12% 82%, rgba(217, 22, 54, 0.45) 0%, transparent 68%),
+    linear-gradient(165deg, #08080a 0%, #10090c 48%, #340711 82%, #6d0b1b 100%);
+}
+
+.voli-btn-primary {
+  background: linear-gradient(135deg, #bb112a 0%, #d91636 100%);
+}
+.voli-btn-primary:hover {
+  background: linear-gradient(135deg, #a60f25 0%, #c81330 100%);
+}
+
+/* Subtle custom scrollbars for Builder sidebar */
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Force Sandpack code editor wrappers to fill parent height cleanly */
+.sp-wrapper,
+.sp-layout,
+.sp-stack,
+.sp-code-editor {
+  height: 100% !important;
+}
+
+/* Warm paper surface (#EEECEB) with fine film/paper grain */
+.voli-showcase-band {
+  position: relative;
+  background-color: #eeeceb;
+}
+
+.voli-showcase-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.28;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.38'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.voli-tile-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.24;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.7'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Base44 stepped hard-cut horizontal snap-in (NOT marquee, NOT soft fade) */
+@keyframes voliCutEnter {
+  0% {
+    transform: translateX(-6px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes voliCutEnterMarker {
+  0% {
+    transform: translate(-6px, -100%);
+  }
+  100% {
+    transform: translate(0, -100%);
+  }
+}
+
+.voli-cut-enter {
+  animation: voliCutEnter 160ms steps(1, end) both;
+}
+
+.voli-cut-marker-enter {
+  animation: voliCutEnterMarker 160ms steps(1, end) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .voli-cut-enter,
+  .voli-cut-marker-enter,
+  .voli-caret-blink,
+  .voli-pepper-box::before,
+  .voli-pepper-chip::before,
+  .voli-page-enter,
+  .voli-menu-enter,
+  .voli-drawer-enter,
+  .voli-drawer-left-enter,
+  .voli-modal-enter,
+  .voli-backdrop-enter {
+    animation: none !important;
+  }
+}
+
+/* Opacity-only route enter so position:fixed navbars stay locked to the viewport from frame 0 */
+@keyframes voliPageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes voliMenuEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes voliMenuUpEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes voliDrawerEnter {
+  from {
+    opacity: 0.7;
+    transform: translate3d(32px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes voliModalEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes voliBackdropEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.voli-page-enter {
+  animation: voliPageEnter 280ms var(--voli-ease) backwards;
+}
+
+.voli-menu-enter {
+  transform-origin: top right;
+  animation: voliMenuEnter 190ms var(--voli-ease) both;
+}
+
+.voli-menu-left-enter {
+  transform-origin: top left;
+  animation: voliMenuEnter 190ms var(--voli-ease) both;
+}
+
+.voli-menu-up-enter {
+  transform-origin: bottom right;
+  animation: voliMenuUpEnter 190ms var(--voli-ease) both;
+}
+
+.voli-drawer-enter {
+  animation: voliDrawerEnter 290ms var(--voli-ease) both;
+}
+
+.voli-modal-enter {
+  animation: voliModalEnter 240ms var(--voli-ease) both;
+}
+
+.voli-backdrop-enter {
+  animation: voliBackdropEnter 200ms ease-out both;
+}
+
+/* Smooth interactive nav-bar underline sweep */
+.voli-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-block: 4px;
+  transition: color 220ms var(--voli-ease);
+}
+
+.voli-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background-color: #d91636;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 280ms var(--voli-ease);
+}
+
+.voli-nav-link:hover::after,
+.voli-nav-link[data-active='true']::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Smooth accordion row expansion using grid-template-rows */
+.voli-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms var(--voli-ease),
+    opacity 240ms ease-out;
+}
+
+.voli-accordion-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.voli-accordion-panel > div {
+  overflow: hidden;
+}
+
+/* Crisp blinking pepper-red typewriter caret */
+@keyframes voliCaretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.voli-caret-blink {
+  animation: voliCaretBlink 900ms step-end infinite;
+}
+
+/* Pepper-red animated perimeter beam for prompt composer and quick-start chips */
+@keyframes voliPepperSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.voli-pepper-box {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5px;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 24px 70px -18px rgba(0, 0, 0, 0.85),
+    0 0 28px -10px rgba(225, 29, 54, 0.28);
+}
+
+.voli-pepper-box::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 125%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 215deg,
+    rgba(187, 17, 42, 0.5) 265deg,
+    #d91636 312deg,
+    #ff3347 344deg,
+    rgba(255, 92, 108, 0.95) 354deg,
+    transparent 360deg
+  );
+  animation: voliPepperSpin 4.4s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.voli-pepper-box:focus-within::before {
+  animation-duration: 3s;
+  background: conic-gradient(
+    from 0deg,
+    rgba(187, 17, 42, 0.22) 0deg,
+    rgba(187, 17, 42, 0.22) 195deg,
+    rgba(217, 22, 54, 0.7) 255deg,
+    #e61c34 308deg,
+    #ff3b4e 345deg,
+    #ff6b78 355deg,
+    rgba(187, 17, 42, 0.22) 360deg
+  );
+}
+
+.voli-pepper-box-light {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5px;
+  border-radius: 1rem;
+  background: rgba(20, 20, 22, 0.1);
+  box-shadow:
+    0 18px 46px -22px rgba(20, 20, 22, 0.22),
+    0 0 24px -12px rgba(200, 20, 46, 0.22);
+}
+
+.voli-pepper-box-light::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 125%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 215deg,
+    rgba(187, 17, 42, 0.45) 265deg,
+    #d91636 314deg,
+    #ff3347 346deg,
+    transparent 360deg
+  );
+  animation: voliPepperSpin 4.6s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.voli-pepper-box-light:focus-within::before {
+  animation-duration: 3.1s;
+}
+
+.voli-pepper-chip {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  padding: 1px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.voli-pepper-chip::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 165%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 230deg,
+    rgba(187, 17, 42, 0.45) 275deg,
+    #e11d36 322deg,
+    #ff384c 350deg,
+    transparent 360deg
+  );
+  animation: voliPepperSpin 3.8s linear infinite;
+  animation-delay: var(--chip-delay, 0s);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.voli-pepper-chip:hover::before {
+  animation-duration: 2.2s;
+  background: conic-gradient(
+    from 0deg,
+    rgba(217, 22, 54, 0.28) 0deg,
+    rgba(217, 22, 54, 0.28) 210deg,
+    #e61c34 290deg,
+    #ff4558 348deg,
+    rgba(217, 22, 54, 0.28) 360deg
+  );
+}
+
+/* Base44-inspired woven Voli Crimson sendoff canvas + animated CTA underline */
+.voli-sendoff-canvas {
+  position: relative;
+  background-color: #c4122b;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(15, 5, 8, 0.07) 0px,
+      rgba(15, 5, 8, 0.07) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.voli-sendoff-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)' opacity='0.65'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@keyframes voliSendoffUnderline {
+  0% {
+    transform-origin: right center;
+    transform: scaleX(1);
+  }
+  45% {
+    transform-origin: right center;
+    transform: scaleX(0);
+  }
+  50% {
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  100% {
+    transform-origin: left center;
+    transform: scaleX(1);
+  }
+}
+
+.voli-sendoff-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.voli-sendoff-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.14em;
+  height: 0.088em;
+  background-color: currentColor;
+  transform-origin: left center;
+}
+
+.group:hover .voli-sendoff-underline::after {
+  animation: voliSendoffUnderline 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Antigravity-style 2x2 four-dot active step loader */
+@keyframes voliStepDotPulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.86);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.voli-step-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: #141416;
+  animation: voliStepDotPulse 1.15s ease-in-out infinite;
+}
+.voli-step-dot-light {
+  background-color: #e4e4e7;
+}
+.voli-step-dot-1 { animation-delay: 0ms; }
+.voli-step-dot-2 { animation-delay: 180ms; }
+.voli-step-dot-3 { animation-delay: 360ms; }
+.voli-step-dot-4 { animation-delay: 540ms; }
