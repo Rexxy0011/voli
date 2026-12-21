@@ -879,18 +879,43 @@ Return ONLY valid JSON:
   });
 }
 
-// 6. Global Theme Switcher (Palette, Font, Dark Mode, Border Radius)
-const FONT_IMPORTS = {
-  'Plus Jakarta Sans':
-    "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
-  Inter: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
-  'Space Grotesk':
-    'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap',
-  'Playfair Display':
-    'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap',
-  'DM Sans': 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap',
-  Outfit: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap',
+// 6. Global Theme & Design System Engine (Presets, Custom Tokens, Font Pairing, Surface Mode, Radius, Elevation, Density)
+const FONT_SPECS = {
+  'Plus Jakarta Sans': { query: 'Plus+Jakarta+Sans:wght@400;500;600;700;800', fallback: 'sans-serif' },
+  Inter: { query: 'Inter:wght@400;500;600;700', fallback: 'sans-serif' },
+  'Space Grotesk': { query: 'Space+Grotesk:wght@400;500;600;700', fallback: 'sans-serif' },
+  'Instrument Serif': { query: 'Instrument+Serif:ital@0;1', fallback: 'Georgia, serif' },
+  'Playfair Display': { query: 'Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600', fallback: 'Georgia, serif' },
+  'DM Sans': { query: 'DM+Sans:wght@400;500;600;700', fallback: 'sans-serif' },
+  Outfit: { query: 'Outfit:wght@400;500;600;700', fallback: 'sans-serif' },
+  Syne: { query: 'Syne:wght@500;600;700;800', fallback: 'sans-serif' },
+  'IBM Plex Sans': { query: 'IBM+Plex+Sans:wght@400;500;600;700', fallback: 'sans-serif' },
 };
+
+const HEX_BY_COLOR = {
+  rose: '#C8142E',
+  indigo: '#4F46E5',
+  emerald: '#059669',
+  amber: '#B45309',
+  orange: '#EA580C',
+  violet: '#7C3AED',
+  sky: '#0284C7',
+  teal: '#0D9488',
+};
+
+function sanitizeHex(hex, fallback) {
+  const clean = String(hex || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(clean) ? clean : fallback;
+}
+
+function buildGoogleFontsUrl(headingFontName, bodyFontName) {
+  const uniqueNames = [...new Set([headingFontName, bodyFontName, 'Instrument Serif'])];
+  const families = uniqueNames
+    .map((name) => FONT_SPECS[name]?.query)
+    .filter(Boolean)
+    .map((q) => `family=${q}`);
+  return `https://fonts.googleapis.com/css2?${families.join('&')}&display=swap`;
+}
 
 export async function applyGlobalThemeToProject(projectId, nextTheme) {
   const existing = await projectStore.findById(projectId);
@@ -901,62 +926,130 @@ export async function applyGlobalThemeToProject(projectId, nextTheme) {
     ...nextTheme,
   };
 
-  const targetColor = mergedTheme.primaryColor || 'indigo';
-  const targetFont = mergedTheme.font || 'Plus Jakarta Sans';
+  const targetColor = mergedTheme.primaryColor || 'rose';
+  const headingFontName = mergedTheme.headingFont || mergedTheme.font || 'Plus Jakarta Sans';
+  const bodyFontName =
+    mergedTheme.bodyFont ||
+    (headingFontName === 'Playfair Display' || headingFontName === 'Instrument Serif'
+      ? 'Inter'
+      : headingFontName);
   const isDark = Boolean(mergedTheme.darkMode);
-  const radiusMode = mergedTheme.radius || 'rounded';
+  const radiusPx =
+    typeof mergedTheme.radiusPx === 'number'
+      ? Math.max(0, Math.min(28, Math.round(mergedTheme.radiusPx)))
+      : mergedTheme.radius === 'sharp'
+      ? 4
+      : mergedTheme.radius === 'pill'
+      ? 24
+      : 12;
+  const radiusMode =
+    mergedTheme.radius || (radiusPx <= 4 ? 'sharp' : radiusPx >= 20 ? 'pill' : 'rounded');
+  const surfaceStyle = mergedTheme.surfaceStyle || 'hairline';
+  const density = mergedTheme.density || 'balanced';
+  const presetLabel = mergedTheme.presetName || mergedTheme.preset || '';
 
-  const radiusCss =
-    radiusMode === 'sharp'
-      ? 'button, a[class*="rounded"], div[class*="rounded-2xl"], div[class*="rounded-3xl"] { border-radius: 4px !important; }'
-      : radiusMode === 'pill'
-      ? 'button { border-radius: 9999px !important; }'
+  const accentHex = sanitizeHex(mergedTheme.accentHex, HEX_BY_COLOR[targetColor] || '#C8142E');
+  const canvasHex = sanitizeHex(mergedTheme.canvasHex, isDark ? '#141210' : '#FAF9F6');
+  const surfaceHex = sanitizeHex(mergedTheme.surfaceHex, isDark ? '#1C1917' : '#FFFFFF');
+  const inkHex = sanitizeHex(mergedTheme.inkHex, isDark ? '#F4F1EC' : '#111113');
+  const mutedHex = sanitizeHex(mergedTheme.mutedHex, isDark ? '#A69F97' : '#52525B');
+
+  mergedTheme.font = headingFontName;
+  mergedTheme.headingFont = headingFontName;
+  mergedTheme.bodyFont = bodyFontName;
+  mergedTheme.radius = radiusMode;
+  mergedTheme.radiusPx = radiusPx;
+  mergedTheme.accentHex = accentHex;
+  mergedTheme.canvasHex = canvasHex;
+  mergedTheme.surfaceHex = surfaceHex;
+  mergedTheme.inkHex = inkHex;
+  mergedTheme.mutedHex = mutedHex;
+  mergedTheme.surfaceStyle = surfaceStyle;
+  mergedTheme.density = density;
+
+  const fontUrl = buildGoogleFontsUrl(headingFontName, bodyFontName);
+  const headingSpec = FONT_SPECS[headingFontName] || FONT_SPECS['Plus Jakarta Sans'];
+  const bodySpec = FONT_SPECS[bodyFontName] || FONT_SPECS.Inter;
+  const headingStack = `'${headingFontName}', ${headingSpec.fallback}`;
+  const bodyStack = `'${bodyFontName}', ${bodySpec.fallback}`;
+
+  const buttonRadiusPx = radiusPx >= 20 ? 9999 : Math.max(4, Math.round(radiusPx * 0.85));
+  const cardRadiusRule = `div[class*="rounded-xl"], div[class*="rounded-2xl"], div[class*="rounded-3xl"], article[class*="rounded"], form[class*="rounded"] { border-radius: ${radiusPx}px !important; }`;
+  const btnRadiusRule = `button[class*="rounded"], a[class*="rounded"] { border-radius: ${buttonRadiusPx}px !important; }`;
+
+  const surfaceEffectCss =
+    surfaceStyle === 'elevated'
+      ? `article[class*="rounded"], div[class*="border"][class*="rounded-2xl"] { box-shadow: 0 18px 42px -18px ${
+          isDark ? 'rgba(0, 0, 0, 0.65)' : 'rgba(15, 23, 42, 0.14)'
+        }; }`
+      : surfaceStyle === 'glass'
+      ? `article[class*="rounded"], div[class*="border"][class*="rounded-2xl"] { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }`
       : '';
 
-  const fontUrl = FONT_IMPORTS[targetFont] || FONT_IMPORTS['Plus Jakarta Sans'];
-  const headingFont =
-    targetFont === 'Playfair Display'
-      ? `'Playfair Display', Georgia, serif`
-      : `'${targetFont}', -apple-system, BlinkMacSystemFont, sans-serif`;
-  const bodyFont =
-    targetFont === 'Playfair Display'
-      ? `'Inter', -apple-system, BlinkMacSystemFont, sans-serif`
-      : `'${targetFont}', -apple-system, BlinkMacSystemFont, sans-serif`;
+  const densityScaleCss =
+    density === 'compact'
+      ? 'section { padding-top: 3.5rem; padding-bottom: 3.5rem; }'
+      : density === 'editorial'
+      ? 'section { padding-top: 6.5rem; padding-bottom: 6.5rem; }'
+      : '';
 
   const updatedFiles = { ...(existing.files || {}) };
 
-  // Update palette & dark/light surface classes across all JS files
   const prevDark = Boolean(existing.theme?.darkMode);
+  const prevCanvasHex = sanitizeHex(existing.theme?.canvasHex, prevDark ? '#141210' : '#FAF9F6');
+  const prevSurfaceHex = sanitizeHex(existing.theme?.surfaceHex, prevDark ? '#1C1917' : '#FFFFFF');
+  const prevInkHex = sanitizeHex(existing.theme?.inkHex, prevDark ? '#F4F1EC' : '#111113');
+
   for (const [fp, rawCode] of Object.entries(updatedFiles)) {
     if (!fp.endsWith('.js') && !fp.endsWith('.jsx')) continue;
     let code = String(rawCode);
 
-    // Replace primary color classes cleanly
     code = code.replace(
       /\b(bg|text|border|ring|from|to|selection:bg|selection:text)-(indigo|emerald|rose|blue|purple|amber|orange|teal|violet|sky|cyan|pink|red)-(50|100|200|300|400|500|600|700|800|900)\b/g,
       (_m, prefix, _oldColor, shade) => `${prefix}-${targetColor}-${shade}`
     );
 
+    if (prevCanvasHex.toLowerCase() !== canvasHex.toLowerCase()) {
+      code = code.replace(new RegExp(prevCanvasHex, 'gi'), canvasHex);
+    }
+    if (prevSurfaceHex.toLowerCase() !== surfaceHex.toLowerCase()) {
+      code = code.replace(new RegExp(prevSurfaceHex, 'gi'), surfaceHex);
+    }
+    if (prevInkHex.toLowerCase() !== inkHex.toLowerCase()) {
+      code = code.replace(new RegExp(prevInkHex, 'gi'), inkHex);
+    }
+
     if (isDark && !prevDark) {
       code = code
-        .replace(/bg-white\/95/g, 'bg-slate-950/95')
-        .replace(/bg-white\b/g, 'bg-slate-950')
-        .replace(/bg-slate-50\b/g, 'bg-slate-900')
-        .replace(/text-slate-900\b/g, 'text-white')
-        .replace(/text-slate-800\b/g, 'text-slate-100')
-        .replace(/text-slate-700\b/g, 'text-slate-200')
-        .replace(/text-slate-600\b/g, 'text-slate-300')
-        .replace(/border-slate-100\b/g, 'border-slate-800')
-        .replace(/border-slate-200(\/\d+)?\b/g, 'border-slate-800');
+        .replace(/bg-\[#FAF9F6\]/gi, `bg-[${canvasHex}]`)
+        .replace(/bg-\[#F7F6F2\]/gi, `bg-[${canvasHex}]`)
+        .replace(/bg-white\/95/g, `bg-[${canvasHex}]/95`)
+        .replace(/bg-white\b/g, `bg-[${surfaceHex}]`)
+        .replace(/bg-(slate|zinc|stone)-50\b/g, `bg-[${canvasHex}]`)
+        .replace(/text-(slate|zinc|stone)-900\b/g, `text-[${inkHex}]`)
+        .replace(/text-\[#111113\]/gi, `text-[${inkHex}]`)
+        .replace(/text-(slate|zinc|stone)-800\b/g, `text-[${inkHex}]`)
+        .replace(/text-(slate|zinc|stone)-700\b/g, `text-[${mutedHex}]`)
+        .replace(/text-(slate|zinc|stone)-600\b/g, `text-[${mutedHex}]`)
+        .replace(/border-(slate|zinc|stone)-100\b/g, 'border-white/[0.08]')
+        .replace(/border-(slate|zinc|stone)-200(\/\d+)?\b/g, 'border-white/[0.1]');
     } else if (!isDark && prevDark) {
       code = code
-        .replace(/bg-slate-950\/95/g, 'bg-white/95')
-        .replace(/min-h-screen bg-slate-950/g, 'min-h-screen bg-white')
-        .replace(/py-24 bg-slate-950/g, 'py-24 bg-white')
-        .replace(/py-20 px-6 bg-slate-950/g, 'py-20 px-6 bg-white')
-        .replace(/bg-slate-900/g, 'bg-slate-50')
-        .replace(/text-slate-300/g, 'text-slate-600')
-        .replace(/border-slate-800/g, 'border-slate-200');
+        .replace(/bg-\[#141210\]/gi, `bg-[${canvasHex}]`)
+        .replace(/bg-\[#0F0E0C\]/gi, `bg-[${canvasHex}]`)
+        .replace(/bg-\[#0B0C0F\]/gi, `bg-[${canvasHex}]`)
+        .replace(/bg-\[#1C1917\]/gi, `bg-[${surfaceHex}]`)
+        .replace(/bg-\[#191614\]/gi, `bg-[${surfaceHex}]`)
+        .replace(/bg-slate-950\/95/g, `bg-[${canvasHex}]/95`)
+        .replace(/bg-slate-950\b/g, `bg-[${canvasHex}]`)
+        .replace(/bg-slate-900\b/g, `bg-[${surfaceHex}]`)
+        .replace(/text-\[#F4F1EC\]/gi, `text-[${inkHex}]`)
+        .replace(/text-\[#E5DDD0\]/gi, `text-[${inkHex}]`)
+        .replace(/text-white\b/g, `text-[${inkHex}]`)
+        .replace(/text-slate-300\b/g, `text-[${mutedHex}]`)
+        .replace(/border-white\/\[0\.0[789]\]/g, 'border-black/[0.08]')
+        .replace(/border-white\/\[0\.1\d?\]/g, 'border-black/[0.1]')
+        .replace(/border-slate-800\b/g, 'border-zinc-200');
     }
 
     updatedFiles[fp] = code;
@@ -964,13 +1057,36 @@ export async function applyGlobalThemeToProject(projectId, nextTheme) {
 
   updatedFiles['/styles.css'] = `@import url('${fontUrl}');
 
+:root {
+  --voli-canvas: ${canvasHex};
+  --voli-surface: ${surfaceHex};
+  --voli-ink: ${inkHex};
+  --voli-muted: ${mutedHex};
+  --voli-accent: ${accentHex};
+  --voli-radius: ${radiusPx}px;
+  --voli-font-heading: ${headingStack};
+  --voli-font-body: ${bodyStack};
+}
+
 html {
   scroll-behavior: smooth;
-  font-family: ${bodyFont};
+  font-family: var(--voli-font-body);
+}
+
+body {
+  font-family: var(--voli-font-body);
+  background-color: var(--voli-canvas);
+  color: var(--voli-ink);
 }
 
 h1, h2, h3, h4 {
-  font-family: ${headingFont};
+  font-family: var(--voli-font-heading);
+}
+
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 @keyframes floatSlow {
@@ -982,23 +1098,30 @@ h1, h2, h3, h4 {
   animation: floatSlow 5s ease-in-out infinite;
 }
 
-${radiusCss}
+${cardRadiusRule}
+${btnRadiusRule}
+${surfaceEffectCss}
+${densityScaleCss}
 `;
+
+  const labelSummary = presetLabel
+    ? `${presetLabel} (${headingFontName})`
+    : `${targetColor}, ${headingFontName}${isDark ? ', Dark' : ''}`;
 
   return projectStore.mutate(projectId, (p) => {
     p.theme = mergedTheme;
     p.files = updatedFiles;
     recordVersion(
       p,
-      `v${(p.versions?.length || 0) + 1}: Theme (${targetColor}, ${targetFont}${isDark ? ', Dark' : ''})`,
-      `Applied global theme: ${targetColor}, ${targetFont}, ${isDark ? 'dark' : 'light'} mode, ${radiusMode}`
+      `v${(p.versions?.length || 0) + 1}: Theme (${labelSummary})`,
+      `Applied design system: ${labelSummary}, ${isDark ? 'dark' : 'light'} mode, ${radiusPx}px radius`
     );
     p.messages.push(
       makeMsg(
         'assistant',
-        `Applied Global Theme: **${targetColor}** palette, **${targetFont}** font, **${
+        `Applied design system: **${presetLabel || targetColor}** (${headingFontName} + ${bodyFontName}, ${
           isDark ? 'Dark' : 'Light'
-        }** mode, **${radiusMode}** corners.`,
+        }, ${radiusPx}px corners).`,
         'status'
       )
     );

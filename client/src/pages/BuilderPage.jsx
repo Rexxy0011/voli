@@ -243,7 +243,7 @@ export default function BuilderPage() {
       const data = await projectAPI.updateTheme(id, themeConfig);
       setActiveProject(data.project);
       bumpSync();
-      toast.success('Global theme applied across website!');
+      toast.success('Design system applied across site!');
       setThemeOpen(false);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to apply theme');
