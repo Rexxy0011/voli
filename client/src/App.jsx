@@ -19,7 +19,7 @@ export default function App() {
     <BrowserRouter>
       <AppProvider>
         <Toaster
-          position="top-center"
+          position="bottom-right"
           toastOptions={{
             duration: 3000,
             style: {

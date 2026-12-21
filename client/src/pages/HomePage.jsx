@@ -67,6 +67,13 @@ export default function HomePage() {
     }
   }, []);
 
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(Math.max(el.scrollHeight, 84), 300)}px`;
+  }, [prompt]);
+
   // Auto-redirect signed-in users straight into their dedicated /workspace dashboard (Lovable-style)
   if (!loadingAuth && user) {
     return <Navigate to="/workspace" replace />;
@@ -116,13 +123,6 @@ export default function HomePage() {
       setEnhancing(false);
     }
   };
-
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(Math.max(el.scrollHeight, 84), 300)}px`;
-  }, [prompt]);
 
   const handleCreate = async (overridePrompt) => {
     const raw = (typeof overridePrompt === 'string' ? overridePrompt : prompt).trim();
