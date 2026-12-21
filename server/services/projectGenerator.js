@@ -110,6 +110,28 @@ const chatEditPlanSchema = z.object({
     .max(10),
 });
 
+const chatRevisionSchema = z.object({
+  summary: z.string().min(1),
+  updatedFiles: z.record(z.string(), z.string()),
+});
+
+const CHAT_EDIT_SYSTEM_PROMPT = `You are a principal React + Tailwind code-editing agent inside Voli.
+Apply the requested visual, copy, or client review pin feedback cleanly to ONLY the exact existing file(s) needed from the project.
+
+Return ONLY valid JSON with this exact shape (no markdown fences, no extra commentary):
+{
+  "summary": "Clear 1-sentence summary of the exact change applied",
+  "updatedFiles": {
+    "<EXACT existing file path from the project>": "COMPLETE updated file code"
+  }
+}
+
+CRITICAL RULES:
+- Use ONLY exact existing file paths from the project files provided (never invent a new file path if an existing component already handles that section).
+- Every value in "updatedFiles" MUST be the complete, valid file contents (never partial diffs or ellipses).
+- Keep all imports, JSX syntax, Tailwind classes, and component exports valid.
+- Avoid em dashes, en dashes, AI buzzwords, and Bot or Sparkles icons.`;
+
 function makeMsg(role, content, type = 'text', filePath = null, extra = {}) {
   return {
     id: crypto.randomUUID(),
@@ -1633,7 +1655,11 @@ ${filesContext}`;
     const parsed = chatRevisionSchema.parse(extractJsonFromText(raw));
     summary = parsed.summary;
     for (const [k, v] of Object.entries(parsed.updatedFiles)) {
-      updatedFiles[normalizeFilePath(k)] = stripCodeFences(v);
+      const normalized = normalizeFilePath(k);
+      const stripped = stripCodeFences(v);
+      updatedFiles[normalized] = normalized.endsWith('.css')
+        ? sanitizeGeneratedCss(stripped)
+        : repairHallucinatedPhotoUrls(stripped);
     }
   } else {
     await sleep(450);
@@ -1672,7 +1698,7 @@ ${filesContext}`;
         ...item,
         status: 'resolved',
         resolvedAt: now,
-        resolvedBy: info.isDemo ? 'Voli Studio' : info.label,
+        resolvedBy: info.isDemo ? 'Voli Studio' : `${info.provider} (${info.model})`,
         resolvedVersion: nextVersion,
         resolutionSummary: summary,
       };
