@@ -641,9 +641,9 @@ export default function ReviewPortalPage() {
             />
           </div>
 
-          {/* Quiet top onboarding cue only when 0 pins exist */}
+          {/* Quiet bottom onboarding cue only when 0 pins exist (never overlaps site navbar) */}
           {mode === 'comment' && !draftPin && pins.length === 0 && (
-            <div className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 rounded-full bg-[#0c0b0f]/90 text-zinc-100 px-3.5 py-1.5 text-xs font-medium shadow-xl backdrop-blur-md border border-white/15">
+            <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 rounded-full bg-[#0c0b0f]/90 text-zinc-100 px-3.5 py-1.5 text-xs font-medium shadow-xl backdrop-blur-md border border-white/15">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C8142E]" />
               <span>Click any element on the page to leave a pinned comment</span>
             </div>
