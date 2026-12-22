@@ -12,6 +12,7 @@
     "@ai-sdk/openai": "latest",
     "@ai-sdk/openai-compatible": "latest",
     "@google/genai": "^3.11.1",
+    "@vercel/functions": "^4.0.7",
     "ai": "latest",
     "bcryptjs": "^3.0.2",
     "cookie-parser": "^1.4.7",

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import pMap from 'p-map';
 import { z } from 'zod';
+import { waitUntil } from '@vercel/functions';
 import { projectStore, userStore } from '../repositories/store.js';
 import {
   createModelForProvider,
@@ -533,7 +534,7 @@ export function startProjectBuildInBackground(
   const controller = new AbortController();
   activeBuildControllers.set(key, controller);
 
-  (async () => {
+  const buildPromise = (async () => {
     try {
       const { model, info } = createModelForProvider(overrideProvider, overrideModel);
       if (info.isDemo || !model) {
@@ -597,6 +598,10 @@ export function startProjectBuildInBackground(
       }
     }
   })();
+
+  if (process.env.VERCEL) {
+    waitUntil(buildPromise);
+  }
 }
 
 // 3. Build-Mode Chat Revision (supports multi-file/image attachments, overrideModel & voice source flag)
